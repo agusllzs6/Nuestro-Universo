@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuestro universo ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0f2c; --bg2:#1b1450; --oro:#f6c76f; --lila:#a78bfa; --celeste:#7dd3fc; --texto:#eef0ff;
+    --vidrio:rgba(255,255,255,.07); --borde:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Quicksand',sans-serif;color:var(--texto);
+    background:radial-gradient(ellipse at 20% 0%,var(--bg2),var(--bg) 60%) fixed;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif}
+  h2{font-size:2.8rem;text-align:center;color:var(--oro);font-weight:700;letter-spacing:.02em}
+  .sub{text-align:center;opacity:.75;margin:.3rem 0 2.2rem}
+  section{max-width:780px;margin:0 auto;padding:4.5rem 1.25rem;position:relative}
+  canvas#cielo{position:fixed;inset:0;z-index:0;pointer-events:none}
+  main,#intro{position:relative;z-index:1}
+
+  button{
+    font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;color:#1a1240;border:none;border-radius:999px;
+    padding:.9rem 1.8rem;background:linear-gradient(135deg,var(--oro),#ffe3a3);
+    box-shadow:0 0 24px rgba(246,199,111,.4);transition:transform .2s, box-shadow .2s;
+  }
+  button:hover{transform:translateY(-3px);box-shadow:0 0 34px rgba(246,199,111,.65)}
+  button:active{transform:scale(.97)}
+  button.vidrio{background:var(--vidrio);color:var(--texto);border:1px solid var(--borde);box-shadow:none;backdrop-filter:blur(8px)}
+  .vidrio-box{background:var(--vidrio);border:1px solid var(--borde);border-radius:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+  /* Intro con luna */
+  #intro{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:1.5rem;background:radial-gradient(ellipse at 50% 30%,#241a63,#070a1f 70%);transition:opacity 1s,visibility 1s}
+  #intro.fuera{opacity:0;visibility:hidden}
+  .luna{width:150px;height:150px;border-radius:50%;cursor:pointer;margin-bottom:1.8rem;
+    background:radial-gradient(circle at 35% 35%,#fffbe8,#f6e3a1 60%,#d9b96a);
+    box-shadow:0 0 60px rgba(246,227,161,.6),0 0 140px rgba(246,227,161,.25);animation:flotar 4s ease-in-out infinite}
+  @keyframes flotar{50%{transform:translateY(-14px)}}
+  #intro h1{font-size:clamp(2.4rem,9vw,4rem);color:var(--oro);line-height:1.1}
+  #intro p{margin-top:.8rem;opacity:.8}
+
+  /* Hero */
+  .hero{text-align:center;padding-top:5rem}
+  .hero small{letter-spacing:.35em;text-transform:uppercase;font-size:.75rem;color:var(--celeste)}
+  .hero h1{font-size:clamp(3rem,12vw,5.5rem);line-height:1;margin:.6rem 0;cursor:pointer;user-select:none;
+    background:linear-gradient(90deg,var(--oro),#fff,var(--lila));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .fecha{opacity:.7;margin-bottom:2rem}
+  .contador{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;max-width:520px;margin:0 auto}
+  .caja{padding:1rem .2rem}
+  .caja b{display:block;font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--oro)}
+  .caja span{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;opacity:.7}
+
+  /* Constelación */
+  .constelacion{position:relative;padding-left:2.2rem}
+  .constelacion::before{content:'';position:absolute;left:.65rem;top:.5rem;bottom:.5rem;width:2px;
+    background:linear-gradient(var(--oro),var(--lila),var(--celeste));opacity:.6}
+  .hito{padding:1.2rem 1.3rem;margin-bottom:1.4rem;position:relative}
+  .hito::before{content:'✦';position:absolute;left:-2.05rem;top:1rem;color:var(--oro);font-size:1.3rem;text-shadow:0 0 14px var(--oro)}
+  .hito small{color:var(--celeste);font-weight:700;letter-spacing:.1em}
+  .hito h3{font-size:1.6rem;margin:.1rem 0 .3rem;color:#fff}
+
+  /* Polaroids */
+  .galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.4rem}
+  .polaroid{background:#fdfaf2;color:#2a2350;padding:.6rem .6rem 1rem;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);
+    cursor:pointer;transition:transform .3s;text-align:center}
+  .polaroid:nth-child(odd){transform:rotate(-3deg)} .polaroid:nth-child(even){transform:rotate(3deg)}
+  .polaroid:hover{transform:rotate(0) scale(1.06) translateY(-4px)}
+  .polaroid .img{aspect-ratio:1;background:linear-gradient(135deg,#c7b8ff,#ffd9a8);display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
+  .polaroid img{width:100%;height:100%;object-fit:cover}
+  .polaroid p{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;margin-top:.5rem}
+
+  /* Quiz */
+  .quiz{padding:1.8rem;text-align:center}
+  .estrellas{font-size:1.4rem;letter-spacing:.3rem;margin-bottom:1rem;color:var(--oro)}
+  .quiz h3{font-size:1.7rem;margin-bottom:1.2rem}
+  .opciones{display:grid;gap:.6rem}
+  .op{background:rgba(255,255,255,.06);color:var(--texto);border:1px solid var(--borde);box-shadow:none}
+  .op.bien{background:rgba(88,194,125,.35);border-color:#58c27d}
+  .op.mal{background:rgba(255,110,110,.3);border-color:#ff7b7b}
+  .msgq{min-height:1.6rem;margin-top:1rem;font-weight:700;color:var(--oro)}
+
+  /* Cartas de tarot */
+  .cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
+  .c3d{perspective:900px;height:210px;cursor:pointer}
+  .inner{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+  .c3d.flip .inner{transform:rotateY(180deg)}
+  .cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
+  .frente{background:linear-gradient(160deg,#2a1d78,#140f3d);border:2px solid var(--oro);box-shadow:0 0 22px rgba(246,199,111,.25)}
+  .frente .ico{font-size:3rem;color:var(--oro);text-shadow:0 0 20px var(--oro)}
+  .frente p{margin-top:.6rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+  .dorso{transform:rotateY(180deg);background:linear-gradient(160deg,#fff7df,#f9dfa0);color:#33266e;font-size:.9rem;line-height:1.4}
+  .dorso h4{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.4rem}
+
+  /* Deseo */
+  .deseo{text-align:center}
+  #deseoTxt{margin-top:1.5rem;font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-style:italic;min-height:3.5rem;color:var(--celeste)}
+
+  /* Pregunta */
+  .pregunta{text-align:center}
+  .pregunta h2{font-size:2.4rem;margin-bottom:2rem}
+  .botones{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center}
+  #pensar{transition:transform .3s,opacity .3s}
+  #avisoP{margin-top:1.4rem;min-height:1.5rem;color:var(--celeste);font-weight:700}
+
+  /* Carta */
+  .carta{padding:2rem 1.6rem;font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.7;white-space:pre-wrap;min-height:220px;
+    border:1px solid var(--oro);box-shadow:0 0 30px rgba(246,199,111,.18)}
+  .centrar{text-align:center;margin-top:1.4rem}
+
+  /* Secretos */
+  .secreto{display:inline-block;cursor:pointer;color:var(--oro);opacity:.3;transition:.3s;animation:titilar 2.4s infinite;font-size:1.1rem}
+  .secreto:hover{opacity:1;transform:scale(1.7) rotate(20deg)}
+  @keyframes titilar{50%{opacity:.75}}
+  #contSec{position:fixed;right:12px;bottom:12px;z-index:40;padding:.45rem .9rem;font-size:.85rem;font-weight:700;color:var(--oro)}
+
+  /* Modal */
+  #modal{position:fixed;inset:0;background:rgba(5,7,22,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:1.5rem}
+  #modal.on{display:flex}
+  .caja-modal{max-width:380px;padding:2rem 1.6rem;text-align:center;background:#1a1450;border:1px solid var(--oro);border-radius:24px;animation:pop .35s;box-shadow:0 0 40px rgba(246,199,111,.3)}
+  .caja-modal .ico{font-size:3rem}
+  .caja-modal p{margin:.8rem 0 1.4rem;line-height:1.6}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:all .9s}
+  .reveal.visto{opacity:1;transform:none}
+  footer{text-align:center;padding:3rem 1rem 5rem;opacity:.85}
+  footer .serif{font-size:2rem;color:var(--oro)}
+</style>
+</head>
+<body>
+<canvas id="cielo"></canvas>
+
+<div id="intro">
+  <div class="luna" id="luna" title="Tocá la luna"></div>
+  <h1 id="introTitulo">Hay un universo entero para vos</h1>
+  <p>Tocá la luna para entrar ✨</p>
+</div>
+
+<main>
+  <section class="hero">
+    <small>Hoy cumplimos</small>
+    <h1 id="titulo">3 meses</h1>
+    <p class="fecha" id="fechaTxt"></p>
+    <div class="contador">
+      <div class="caja vidrio-box"><b id="c-meses">0</b><span>meses</span></div>
+      <div class="caja vidrio-box"><b id="c-dias">0</b><span>días</span></div>
+      <div class="caja vidrio-box"><b id="c-horas">0</b><span>horas</span></div>
+      <div class="caja vidrio-box"><b id="c-seg">0</b><span>segundos</span></div>
+    </div>
+    <p style="margin-top:1.8rem;font-size:.9rem;opacity:.7">Tocá el título 5 veces... 🌙 <span class="secreto" data-i="0">✦</span></p>
+  </section>
+
+  <section class="reveal">
+    <h2>Nuestra constelación</h2>
+    <p class="sub">Cada estrella es un momento nuestro</p>
+    <div class="constelacion" id="linea"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Recuerdos</h2>
+    <p class="sub">Tocá una foto <span class="secreto" data-i="1">✧</span></p>
+    <div class="galeria" id="galeria"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Misión: conocerte</h2>
+    <p class="sub">¿Cuántas estrellas conseguimos?</p>
+    <div class="quiz vidrio-box" id="quiz"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Cartas del destino</h2>
+    <p class="sub">Dalas vuelta, una por una <span class="secreto" data-i="2">✦</span></p>
+    <div class="cartas" id="cartas"></div>
+  </section>
+
+  <section class="reveal deseo">
+    <h2>Pedí un deseo</h2>
+    <p class="sub">Cerrá los ojos y apretá</p>
+    <button id="btnDeseo">Pedir un deseo 🌠</button>
+    <div id="deseoTxt"></div>
+  </section>
+
+  <section class="reveal pregunta">
+    <h2 id="preguntaTxt"></h2>
+    <div class="botones">
+      <button id="si1">Sí 💫</button>
+      <button id="si2">Obvio que sí 🌙</button>
+      <button id="pensar" class="vidrio">Lo pienso...</button>
+    </div>
+    <div id="avisoP"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Una carta para vos</h2>
+    <p class="sub">Dale al botón y se escribe sola</p>
+    <div class="carta vidrio-box" id="carta"></div>
+    <div class="centrar"><button id="leer">Leer carta ✉️</button></div>
+  </section>
+
+  <footer>
+    <p class="serif" id="firma"></p>
+    <p style="margin-top:.6rem;font-size:.85rem">Hecho con amor <span class="secreto" data-i="3">✦</span> y un poquito de código <span class="secreto" data-i="4">✧</span></p>
+  </footer>
+</main>
+
+<div id="contSec" class="vidrio-box">⭐ Secretos: <span id="nSec">0</span>/5</div>
+<div id="modal"><div class="caja-modal"><div class="ico" id="mIco">✨</div><p id="mTxt"></p><button id="mCerrar">Cerrar</button></div></div>
+
+<script>
+/* =====================================================
+   ✏️  EDITÁ TODO ACÁ  ✏️
+   ===================================================== */
+const CONFIG = {
+  tuNombre: "Agustina",
+  suNombre: "Mi amor",                 // 👈 su nombre o apodo
+  fechaInicio: "2026-09-22T00:00:00",  // 👈 día en que empezaron (año-mes-día)
+
+  introTitulo: "Hay un universo entero para vos",
+  tituloPrincipal: "3 meses",
+
+  historia: [
+    { fecha: "DÍA 1",  titulo: "Cuando todo empezó",       texto: "Tenia tantas ganas de hablarles a ustedes, agradezco que vos tomaras la iniciativa con un: -Qué aire respiras?-." },
+    { fecha: "MES 1",  titulo: "Empezamos como pareja",   texto: "Ese día que se notaban tus nervios te dije que si y no me arrepiento." },
+    { fecha: "MES 2",  titulo: "Cuando supe que sí",       texto: "Estaba tan apegada a vos, lo sigo estando pero ese mes ya estaba segura que lo queria todo con vos." },
+    { fecha: "MES 3",  titulo: "Hoy",                      texto: "Tres meses y todavía me hacés sonreír como el primer día." }
+  ],
+
+  // Fotos: ponelas en una carpeta "fotos" y escribí la ruta en src, ej: "fotos/foto1.jpg"
+  fotos: [
+    { src: "fotos/foto1.jpg", emoji: "📸", pie: "Primera foto",    mensaje: "Ahí todavía no sabía que ibas a ser tan importante para mí." },
+    { src: "fotos/foto2.jpg", emoji: "💞", pie: "Nuestra boda",      mensaje: "Capaz no sea la gran cosa pero para mi fue una promesa, algún futuro podremos hacerlo realidad." },
+    { src: "fotos/foto3.jpg", emoji: "🌅", pie: "Match de avatares",   mensaje: "Gastaria mi plata mil veces más para hacer esto con vos" },
+    { src: "fotos/foto4.jpg", emoji: "🦜", pie: "Siempre te acompañaré",      mensaje: "A donde vayas, a cada pelea, war o situación donde te gustaria que este.. siempre iré." }
+  ],
+
+  // Quiz: "r" = número de la respuesta correcta (arranca en 0)
+  quiz: [
+    { p: "¿Qué día empezamos a salir?",          o: ["22 de septiembre", "1 de octubre", "10 de agosto"], r: 0 },
+    { p: "¿Cuál es mi comida favorita?",         o: ["Milanesas", "Pizza", "Sushi"],                      r: 0 },
+    { p: "¿Qué es lo que más me gusta de vos?",  o: ["Tu sonrisa", "Tu forma de ser", "Todo 😌"],         r: 2 },
+    { p: "¿A dónde quiero que viajemos juntos?", o: ["A la playa", "A la montaña", "A cualquier lado"],   r: 2 }
+  ],
+  quizFinal: [
+    "Mmm... ¡tenemos que pasar más tiempo juntos! 😜",
+    "¡Nada mal! Nos conocemos bastante 💫",
+    "¡Perfecto! Sos mi persona favorita ✨"
+  ],
+
+  // Cartas del destino (se dan vuelta)
+  cartas: [
+    { ico: "☀", nombre: "El Sol",     titulo: "Vale por un abrazo", msg: "Canjeable por un abrazo largo. Sin vencimiento." },
+    { ico: "☾", nombre: "La Luna",    titulo: "Vale por una peli",  msg: "Elegís la peli, yo pongo los snacks." },
+    { ico: "★", nombre: "La Estrella",titulo: "Vale por un helado", msg: "Invito yo. Podés elegir el gusto más raro." },
+    { ico: "♡", nombre: "Los Amantes",titulo: "Mensaje secreto",    msg: "Te elijo hoy, mañana y siempre." }
+  ],
+
+  // Deseos (sale uno al azar cada vez)
+  deseos: [
+    "Deseo que tengamos muchos viajes juntos ✈️",
+    "Deseo que nunca se nos acaben las risas 😂",
+    "Deseo mil mates y mil películas más 🎬",
+    "Deseo que cada mes sea mejor que el anterior 💫",
+    "Deseo seguir eligiéndote todos los días 🤍"
+  ],
+
+  pregunta: "¿Seguimos otros 3 meses?",
+  respuestaSi: "¡Sabía que ibas a decir que sí! Te amo muchísimo ✨",
+  // Frases al apretar "Lo pienso..." (el botón se va achicando)
+  frasesPensar: ["¿En serio lo vas a pensar? 🥺", "Mirá que me pongo triste...", "Última oportunidad 😅", "Ya te dije que sí por vos 😌"],
+
+  // 5 secretos escondidos (estrellitas ✦ ✧ por la página)
+  secretos: [
+    "Secreto 1: Estaba muy nerviosa el primer día. 🙈",
+    "Secreto 2: Me he puesto celosa más veces de las que puedo contar, y muchas no te las he dicho 🌝",
+    "Secreto 3: Guardo todos tus mensajes lindos. 📱",
+    "Secreto 4: Pienso en vos más de lo que te cuento. 💭",
+    "Secreto 5: Te quiero más que ayer y menos que mañana. 🤍"
+  ],
+  premioTodos: "🏆 ¡Encontraste los 5 secretos! Premio: una cita sorpresa que organizo yo. 💘",
+  mensajeTitulo: "Mensaje escondido: sos lo mejor que me pasó este año. 💕",
+
+  carta: `Hola mi amorchito,
+
+Hoy cumplimos 3 meses y quise hacerte algo un poco distinto, algo que fuera solo nuestro.
+
+Gracias por tu paciencia, por tus mensajes, por hacerme reír cuando más lo necesito y por ser vos.
+
+Cada día a tu lado aprendo algo nuevo, y lo mejor es que todavía nos quedan mil cosas por vivir.
+
+Feliz 3 meses. Te amo mucho.`,
+
+  firma: "Con amor, Agus ✨"
+};
+/* ===================================================== */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+$("#introTitulo").textContent = CONFIG.introTitulo;
+$("#titulo").textContent = CONFIG.tituloPrincipal;
+$("#firma").textContent = CONFIG.firma;
+$("#preguntaTxt").textContent = CONFIG.pregunta;
+$("#fechaTxt").textContent = "Desde el " + new Date(CONFIG.fechaInicio).toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
+
+/* ---------- Cielo estrellado ---------- */
+const cv = $("#cielo"), cx = cv.getContext("2d");
+let W, H, estrellas = [], fugaces = [];
+function medir(){
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  estrellas = Array.from({length: Math.min(180, Math.floor(W*H/9000))}, () => ({
+    x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.4+.3, f: Math.random()*6.28, v: Math.random()*.03+.01
+  }));
+}
+addEventListener("resize", medir); medir();
+function fugaz(){
+  fugaces.push({x: Math.random()*W*.8, y: Math.random()*H*.4, vx: 9+Math.random()*4, vy: 4+Math.random()*3, vida: 1});
+}
+setInterval(() => { if(Math.random() < .5) fugaz(); }, 4500);
+function dibujar(){
+  cx.clearRect(0,0,W,H);
+  for(const s of estrellas){
+    s.f += s.v;
+    cx.globalAlpha = .45 + .55*Math.abs(Math.sin(s.f));
+    cx.fillStyle = "#fff";
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+  }
+  for(let i = fugaces.length-1; i >= 0; i--){
+    const f = fugaces[i];
+    f.x += f.vx; f.y += f.vy; f.vida -= .014;
+    const g = cx.createLinearGradient(f.x, f.y, f.x - f.vx*9, f.y - f.vy*9);
+    g.addColorStop(0, `rgba(255,236,170,${Math.max(f.vida,0)})`); g.addColorStop(1, "rgba(255,236,170,0)");
+    cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 2.2;
+    cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx*9, f.y - f.vy*9); cx.stroke();
+    if(f.vida <= 0) fugaces.splice(i,1);
+  }
+  requestAnimationFrame(dibujar);
+}
+dibujar();
+
+/* ---------- Lluvia de destellos ---------- */
+function destellos(n=60){
+  for(let i=0;i<n;i++){
+    const e = document.createElement("div");
+    e.textContent = ["✨","💫","⭐","🌙","💛","🌟"][Math.floor(Math.random()*6)];
+    e.style.cssText = `position:fixed;top:-30px;left:${Math.random()*100}vw;font-size:${16+Math.random()*20}px;z-index:200;pointer-events:none;transition:transform ${2+Math.random()*2}s ease-in, opacity 3s;`;
+    document.body.appendChild(e);
+    requestAnimationFrame(()=>{ e.style.transform = `translate(${(Math.random()-.5)*200}px,110vh) rotate(${Math.random()*540}deg)`; e.style.opacity = 0; });
+    setTimeout(()=>e.remove(), 4500);
+  }
+}
+
+/* ---------- Modal ---------- */
+function mostrar(ico, txt){ $("#mIco").textContent = ico; $("#mTxt").textContent = txt; $("#modal").classList.add("on"); }
+$("#mCerrar").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if(e.target.id === "modal") $("#modal").classList.remove("on"); };
+
+/* ---------- Intro ---------- */
+$("#luna").onclick = () => { $("#intro").classList.add("fuera"); destellos(40); fugaz(); };
+
+/* ---------- Contador ---------- */
+function actualizar(){
+  const ini = new Date(CONFIG.fechaInicio), ahora = new Date();
+  let meses = (ahora.getFullYear()-ini.getFullYear())*12 + ahora.getMonth()-ini.getMonth();
+  if(ahora.getDate() < ini.getDate()) meses--;
+  const dif = ahora - ini;
+  $("#c-meses").textContent = Math.max(meses,0);
+  $("#c-dias").textContent = Math.max(Math.floor(dif/86400000),0);
+  $("#c-horas").textContent = Math.max(Math.floor(dif/3600000),0);
+  $("#c-seg").textContent = Math.max(Math.floor(dif/1000),0).toLocaleString("es-AR");
+}
+actualizar(); setInterval(actualizar, 1000);
+
+/* ---------- Título: 5 toques ---------- */
+let toques = 0;
+$("#titulo").onclick = () => { if(++toques === 5){ toques = 0; destellos(50); mostrar("🌙", CONFIG.mensajeTitulo); } };
+
+/* ---------- Constelación ---------- */
+$("#linea").innerHTML = CONFIG.historia.map(h =>
+  `<div class="hito vidrio-box"><small>${h.fecha}</small><h3>${h.titulo}</h3><p>${h.texto}</p></div>`).join("");
+
+/* ---------- Polaroids ---------- */
+$("#galeria").innerHTML = CONFIG.fotos.map((f,i) =>
+  `<div class="polaroid" data-i="${i}"><div class="img">${f.src ? `<img src="${f.src}" alt="${f.pie}">` : f.emoji}</div><p>${f.pie}</p></div>`).join("");
+$$(".polaroid").forEach(el => el.onclick = () => mostrar("📸", CONFIG.fotos[el.dataset.i].mensaje));
+
+/* ---------- Quiz ---------- */
+let qi = 0, puntos = 0;
+function pintarQuiz(){
+  const q = CONFIG.quiz[qi], total = CONFIG.quiz.length;
+  const estr = "★".repeat(puntos) + "☆".repeat(total - puntos);
+  if(!q){
+    const nivel = puntos === total ? 2 : puntos >= total/2 ? 1 : 0;
+    $("#quiz").innerHTML = `<div class="estrellas">${estr}</div><h3>${puntos} de ${total} estrellas</h3><p>${CONFIG.quizFinal[nivel]}</p><br><button id="otra" class="vidrio">Jugar de nuevo</button>`;
+    if(nivel === 2) destellos(60);
+    $("#otra").onclick = () => { qi = 0; puntos = 0; pintarQuiz(); };
+    return;
+  }
+  $("#quiz").innerHTML = `<div class="estrellas">${estr}</div><h3>${q.p}</h3>
+    <div class="opciones">${q.o.map((o,i)=>`<button class="op" data-i="${i}">${o}</button>`).join("")}</div><div class="msgq" id="msgq"></div>`;
+  $$(".op").forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === q.r;
+    b.classList.add(ok ? "bien" : "mal");
+    if(!ok) $$(".op")[q.r].classList.add("bien"); else puntos++;
+    $("#msgq").textContent = ok ? "¡Correcto! ⭐" : "Ups... igual te quiero 💛";
+    $$(".op").forEach(x => x.disabled = true);
+    setTimeout(()=>{ qi++; pintarQuiz(); }, 1300);
+  });
+}
+pintarQuiz();
+
+/* ---------- Cartas que se dan vuelta ---------- */
+$("#cartas").innerHTML = CONFIG.cartas.map(c =>
+  `<div class="c3d"><div class="inner">
+     <div class="cara frente"><div class="ico">${c.ico}</div><p>${c.nombre}</p></div>
+     <div class="cara dorso"><h4>${c.titulo}</h4>${c.msg}</div>
+   </div></div>`).join("");
+$$(".c3d").forEach(el => el.onclick = () => { el.classList.toggle("flip"); if(el.classList.contains("flip")) fugaz(); });
+
+/* ---------- Deseos ---------- */
+$("#btnDeseo").onclick = () => {
+  fugaz(); setTimeout(fugaz, 300);
+  const d = CONFIG.deseos[Math.floor(Math.random()*CONFIG.deseos.length)];
+  $("#deseoTxt").textContent = d;
+};
+
+/* ---------- Pregunta ---------- */
+const decirSi = () => { destellos(130); mostrar("💛", CONFIG.respuestaSi); };
+$("#si1").onclick = decirSi; $("#si2").onclick = decirSi;
+let pens = 0;
+$("#pensar").onclick = () => {
+  pens++;
+  $("#avisoP").textContent = CONFIG.frasesPensar[Math.min(pens-1, CONFIG.frasesPensar.length-1)];
+  $("#pensar").style.transform = `scale(${Math.max(1 - pens*.22, .1)})`;
+  if(pens >= 4) $("#pensar").style.opacity = 0;
+};
+
+/* ---------- Carta ---------- */
+let escribiendo = false;
+$("#leer").onclick = () => {
+  if(escribiendo) return;
+  escribiendo = true; $("#carta").textContent = "";
+  const txt = CONFIG.carta.replace("{nombre}", CONFIG.suNombre);
+  let i = 0;
+  const t = setInterval(() => {
+    $("#carta").textContent += txt[i++];
+    if(i >= txt.length){ clearInterval(t); escribiendo = false; destellos(40); }
+  }, 35);
+};
+
+/* ---------- Secretos ---------- */
+const hallados = new Set();
+$$(".secreto").forEach(el => el.onclick = () => {
+  const i = +el.dataset.i;
+  mostrar("🔮", CONFIG.secretos[i]);
+  if(!hallados.has(i)){
+    hallados.add(i); $("#nSec").textContent = hallados.size;
+    if(hallados.size === 5) setTimeout(()=>{ destellos(150); mostrar("🏆", CONFIG.premioTodos); }, 400);
+  }
+});
+
+/* ---------- Aparecer al scrollear ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add("visto"); }), {threshold:.12});
+$$(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
